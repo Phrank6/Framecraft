@@ -55,6 +55,8 @@ If `node` or `npm` is missing after installing through nvm, load the appropriate
 ```bash
 npm test                 # automated Node tests
 npm run validate:scene   # validate the café fixture and the storyboard scene files
+npm run script-to-scene -- examples/cafe.fountain   # script → one scene file per scene, one shot per beat
+npm run check:john       # answer key, sample questions and .env checks
 npm run ai-server        # optional local Claude server for script breakdown
 npm run build            # production build to dist/
 npm run check            # tests + production build
@@ -113,3 +115,52 @@ The helper clones `Phrank6/Framecraft` into a temporary directory, creates a fea
 ## Storyboard scene file
 
 See `docs/STORYBOARD_FORMAT.md`. One file per scene: `objects`, `lights` (Linda's light spec), `shots` (Yasin's storyboard fields + the camera). Validate any file with `node scripts/validate-scene.mjs path/to/scene.storyboard.json`.
+
+## Script to scene
+
+One command turns a Fountain script into storyboard scene files, with one framed shot per beat:
+
+```bash
+node scripts/script-to-scene.mjs examples/cafe.fountain        # or: npm run script-to-scene -- <script>
+# Morning Coffee · 2 scenes
+#   Scene 1  INT. NEIGHBORHOOD CAFE - MORNING  6 beats → 6 shots → out/scene_01_neighborhood_cafe.storyboard.json
+#   Scene 2  EXT. CAFE STREET - CONTINUOUS     3 beats → 3 shots → out/scene_02_cafe_street.storyboard.json
+node scripts/validate-scene.mjs out/*.storyboard.json
+```
+
+Then `npm run dev`, click **Open** and pick a file from `out/` (git-ignored). The editor's **Import script → Build scenes** runs the same steps (`src/script/scriptToScene.js`).
+
+How it works, per scene (all offline, no AI):
+
+1. `extractOffline` (Pass A) finds characters and props; `toStoryboard.js` builds the starter layout.
+2. `beatsOffline` (`src/script/beats.js`) finds the beats. Each dialogue speech is one beat; each action line that names a character is one beat; an action line starting with He/She/They goes to the last character named (tagged `inferred`). First beat **wide**; after a parenthetical or intensity ≥ 0.7 **close**; else **medium**. Characters who act in a scene but are not introduced there (Maya in scene 2) are added as `inferred` stand-ins.
+3. `beatsToShots` (`src/script/shotsFromBeats.js`) frames each beat with Owen's lens model:
+
+| Shot | Lens | Frame height | Distance | Aim height |
+|---|---|---|---|---|
+| wide | 24 mm | 3.2 m | ≈ 5.5 m | 1.0 m |
+| medium | 35 mm | 1.1 m | ≈ 2.75 m | 75% of character height |
+| close | 85 mm | 0.45 m | ≈ 2.7 m | 92% of character height |
+
+   `distance = (frameHeight / 2) / tan(fov / 2)` with `fov = captureFov(lens_mm, 16/9)`. The camera looks level at the average position of the beat's characters, from the side they face (+Z for unturned stand-ins).
+
+The answer key for café scene 1 is `samples/cafe.beats.json` (same beats as `samples/cafe.beats.csv`). Score any beats against it:
+
+```bash
+node scripts/score-beats.mjs examples/cafe.fountain     # the offline rules: precision 1 · recall 1
+```
+
+### Beats prompt (Pass B) and character questions (Claude)
+
+Optional, and these cost money. Put `ANTHROPIC_API_KEY=...` in `framecraft-week3/.env` (git-ignored; never in code, Slack or chats) and run with `node --env-file=.env`:
+
+```bash
+node --env-file=.env scripts/first-call.mjs                         # one prompt, JSON back
+node --env-file=.env scripts/eval-beats.mjs --variant v2 --runs 3   # Pass B, scored against the answer key
+node scripts/character-questions.mjs examples/cafe.fountain         # offline question bank
+node --env-file=.env scripts/character-questions.mjs examples/test-john.fountain --ai
+```
+
+- `src/script/beatsPrompt.js`: the Pass B prompt in three variants, each changing one thing (log: `docs/john/pass-b-log.md`).
+- `src/script/characterQuestions.js`: what the script states about a character (tag `SCRIPT`), then at most 6 questions with 3–4 answers about the rest. Code drops any question about a stated field. Sample for Chang's screen: `samples/maya.questions.json`.
+- Requests use structured outputs (a strict JSON schema), model `claude-opus-5-5` (override with `FRAMECRAFT_MODEL`) and server-side refusal fallbacks; see `scripts/lib/claude.mjs`.

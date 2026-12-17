@@ -6,6 +6,7 @@ import { extractOffline } from '../src/script/extract.js';
 import { BeatListSchema, BeatSchema, beatsOffline } from '../src/script/beats.js';
 import { beatsToShots, addMissingCast, SHOT_SPECS, cameraDistance } from '../src/script/shotsFromBeats.js';
 import { breakdownToStoryboard } from '../src/script/toStoryboard.js';
+import { buildBeatScene, scriptCast } from '../src/script/scriptToScene.js';
 import { validateStoryboard, SceneBreakdownSchemaCheck } from './helpers/schemas.js';
 
 const cafe = toSceneList(parseFountain(readFileSync(new URL('../examples/cafe.fountain', import.meta.url), 'utf8')));
@@ -164,4 +165,18 @@ test('scene 2 end to end: 3 beats → 3 valid shots, Maya shots aim at Maya', ()
     const maya = doc.objects.find(o => o.character?.name === 'Maya');
     assert.deepEqual(doc.shots.map(s => s.description), ['wide on MAYA (line 26)', 'medium on LEO (line 29)', 'medium on MAYA (line 31)']);
     assert.equal(doc.shots[2].camera.target[0], maya.transform.position[0]);
+});
+
+test('buildBeatScene (command and editor): café gives 6 + 3 shots; a scene without characters keeps the starter shot', () => {
+    const bds = cafe.scenes.map(s => extractOffline(s));
+    const c = scriptCast(cafe.scenes, bds);
+    assert.deepEqual(c, ['LEO', 'MAYA']);
+    const out = cafe.scenes.map((scene, i) => buildBeatScene({ projectTitle: cafe.title, scene, breakdown: bds[i], cast: c }));
+    assert.deepEqual(out.map(o => o.doc.shots.length), [6, 3]);
+    assert.ok(out.every(o => validateStoryboard(o.doc).success));
+    assert.equal(out[0].doc.shots[0].time, '09:00');
+    const empty = toSceneList(parseFountain('EXT. FIELD - DAY\n\nWind moves the grass.\n')).scenes[0];
+    const { doc, beats } = buildBeatScene({ projectTitle: 'X', scene: empty, breakdown: extractOffline(empty) });
+    assert.equal(beats.beats.length, 0);
+    assert.deepEqual(doc.shots.map(s => s.description), ['Wide shot (starter camera)']);
 });
