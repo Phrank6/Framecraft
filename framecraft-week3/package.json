@@ -12,6 +12,8 @@
     "test:watch": "node --test --watch tests/*.test.js",
     "check": "npm run test && npm run build",
     "validate:scene": "node scripts/validate-scene.mjs",
+    "script-to-scene": "node scripts/script-to-scene.mjs",
+    "check:john": "node scripts/check-john.mjs",
     "assets:hdri": "node scripts/download-hdri.mjs",
     "ai-server": "node server/ai-server.mjs"
   },
