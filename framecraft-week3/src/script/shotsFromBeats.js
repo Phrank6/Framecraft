@@ -49,8 +49,7 @@ function facing(subjectObjs) {
 /** Script text for the panel. A sentence from the script ("She waves.") stays as written; a bare verb ("says …") gets its speaker. */
 function scriptLine(beat) {
     const isSentence = /^[A-Z"'(]/.test(beat.action);
-    const namesItself = beat.who.some(n => beat.action.toUpperCase().includes(n.toUpperCase()));
-    const text = isSentence || namesItself ? beat.action : `${beat.who.join(' & ')} ${beat.action}`;
+    const text = isSentence ? beat.action : `${beat.who.join(' & ')} ${beat.action}`;
     return text.length > 140 ? `${text.slice(0, 139)}…` : text;
 }
 

@@ -140,6 +140,8 @@ test('shots: script_line never repeats the name and is cut at 140 characters', (
     assert.equal(a.script_line, 'MAYA (20s) sits.');
     const [c] = beatsToShots(doc, { scene_number: 1, beats: [beat({ action: 'She waves without looking back.', tag: 'inferred' })] });
     assert.equal(c.script_line, 'She waves without looking back.');
+    const [d] = beatsToShots(docWith([char('Jake', 0, 1.6)]), { scene_number: 1, beats: [beat({ who: ['JAKE'], action: 'says "I\'m Jake."' })] });
+    assert.equal(d.script_line, 'JAKE says "I\'m Jake."');
     assert.equal(b.script_line.length, 140);
     assert.ok(b.script_line.endsWith('…'));
 });
