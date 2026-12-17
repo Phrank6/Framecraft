@@ -16,6 +16,7 @@
     "ai-server": "node server/ai-server.mjs"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "1.22.0",
     "three": "0.180.0",
     "zod": "4.1.0"
   },
