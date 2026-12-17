@@ -7,7 +7,8 @@ import { BeatListSchema, BeatSchema, beatsOffline } from '../src/script/beats.js
 import { beatsToShots, addMissingCast, SHOT_SPECS, cameraDistance } from '../src/script/shotsFromBeats.js';
 import { breakdownToStoryboard } from '../src/script/toStoryboard.js';
 import { buildBeatScene, scriptCast } from '../src/script/scriptToScene.js';
-import { validateStoryboard, SceneBreakdownSchemaCheck } from './helpers/schemas.js';
+import { validateStoryboard } from '../src/schema/storyboard.schema.js';
+import { SceneBreakdownSchema } from '../src/script/extract.js';
 
 const cafe = toSceneList(parseFountain(readFileSync(new URL('../examples/cafe.fountain', import.meta.url), 'utf8')));
 const [scene1, scene2] = cafe.scenes;
@@ -153,7 +154,7 @@ test('addMissingCast adds beat characters the breakdown lacks, as inferred, with
     const out = addMissingCast(bd, beats);
     assert.deepEqual(bd.characters.map(c => c.name), ['LEO']);
     assert.deepEqual(out.characters.map(c => [c.name, c.tag, c.line]), [['LEO', 'stated', 28], ['MAYA', 'inferred', null]]);
-    assert.ok(SceneBreakdownSchemaCheck(out));
+    assert.ok(SceneBreakdownSchema.safeParse(out).success);
 });
 
 test('scene 2 end to end: 3 beats → 3 valid shots, Maya shots aim at Maya', () => {
