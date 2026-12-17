@@ -7,7 +7,7 @@
 - Time: seconds, timeline frames-per-second supplied by `TimelineSchema`.
 - Data objects are JSON serializable. All stable public IDs are lowercase, underscore-delimited, and typed by prefix: `script_`, `scene_`, `char_`, `prop_`, `action_`, `emotion_`, `beat_`, `asset_`, `manifest_`, `instance_`, `layout_`, `camera_`, `shot_`, `timeline_`, `clip_`, `event_`.
 - William's three files are preserved **exactly**. Stricter ID naming and reference rules are checked in `FramecraftProjectSchema`; a standalone `BibleSchema.safeParse` intentionally performs less validation.
-- `char_maya` is reused as character ID across Bible and Character Spec intentionally; those objects are different perspectives on the *same* entity.
+- `char_maya` is reusd as character ID across Bible and Character Spec intentionally; those objects are different perspectives on the *same* entity.
 - Prefix and referential constraints only apply to the **aggregate project**; individual contracts also work in isolation.
 
 ## 1. Script Bible — William

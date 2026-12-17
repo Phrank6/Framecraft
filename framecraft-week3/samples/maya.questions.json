@@ -1,0 +1,13 @@
+{
+  "character": "MAYA",
+  "profile": [
+    {"field": "age", "value": "20s", "tag": "SCRIPT", "line": 10},
+    {"field": "fashion", "value": "ochre jumper", "tag": "SCRIPT", "line": 10}
+  ],
+  "questions": [
+    {"field": "personality", "text": "How does Maya come across to people around her?", "options": ["Quiet and thoughtful", "Warm and chatty", "Tired but kind", "Guarded"], "why": "The script shows her mood (a quiet morning) but not her personality."},
+    {"field": "body_type", "text": "What is Maya's build?", "options": ["Slim", "Average", "Athletic", "Curvy"], "why": "The script gives her age but not her build, which the 3D stand-in needs."},
+    {"field": "hair", "text": "What is Maya's hair like?", "options": ["Long and loose", "Shoulder-length", "Short crop", "Tied back in a bun"], "why": "The script does not describe her hair, and it changes her silhouette in every shot."},
+    {"field": "posture", "text": "How does Maya usually sit and stand?", "options": ["Relaxed and slouched", "Upright and composed", "Curled up, hands around her cup", "Restless, shifting often"], "why": "She sits for most of the scene, so posture shows in nearly every frame."}
+  ]
+}
