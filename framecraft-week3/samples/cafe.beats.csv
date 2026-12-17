@@ -1,0 +1,7 @@
+who,action,to_whom,emotion,intensity,line_number
+LEO,wipes the counter beside the pastry display,,calm,0.2,8
+MAYA,enters and takes the chair by the window,,relaxed,0.3,10
+LEO,greets her and asks if she wants the usual,MAYA,friendly,0.3,13
+MAYA,orders one flat white,LEO,polite,0.3,16
+LEO;MAYA,Leo sets a mug in front of Maya; she wraps her hands around it and smiles,,warm,0.4,18
+MAYA,says quietly it is her first quiet morning in a week,,relieved,0.5,22

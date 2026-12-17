@@ -1,0 +1,11 @@
+{
+  "scene_number": 1,
+  "beats": [
+    { "id": "beat_01", "line": 8,  "who": ["LEO"],  "action": "wipes the counter beside the pastry display", "to_whom": [], "emotion": "calm",    "intensity": 0.2, "shot_size": "wide",   "tag": "stated" },
+    { "id": "beat_02", "line": 10, "who": ["MAYA"], "action": "enters and takes the chair by the window",    "to_whom": [], "emotion": "relaxed", "intensity": 0.3, "shot_size": "medium", "tag": "stated" },
+    { "id": "beat_03", "line": 13, "who": ["LEO"],  "action": "greets her and asks if she wants the usual",  "to_whom": ["MAYA"], "emotion": "friendly", "intensity": 0.3, "shot_size": "medium", "tag": "stated" },
+    { "id": "beat_04", "line": 16, "who": ["MAYA"], "action": "orders one flat white",                       "to_whom": ["LEO"],  "emotion": "polite",   "intensity": 0.3, "shot_size": "medium", "tag": "stated" },
+    { "id": "beat_05", "line": 18, "who": ["LEO", "MAYA"], "action": "Leo sets a mug in front of Maya; she wraps her hands around it and smiles", "to_whom": [], "emotion": "warm", "intensity": 0.4, "shot_size": "medium", "tag": "stated" },
+    { "id": "beat_06", "line": 22, "who": ["MAYA"], "action": "says quietly it is her first quiet morning in a week", "to_whom": [], "emotion": "relieved", "intensity": 0.5, "shot_size": "close", "tag": "stated" }
+  ]
+}
