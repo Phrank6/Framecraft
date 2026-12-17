@@ -7,7 +7,7 @@ import { parseStoryboardJSON, serializeStoryboard, validateStoryboard } from '..
 import { LENS_SET_MM, horizontalFOV } from '../camera/lens.js';
 import { parseFountain, toSceneList } from '../script/fountain.js';
 import { extractOffline } from '../script/extract.js';
-import { breakdownToStoryboard } from '../script/toStoryboard.js';
+import { buildBeatScene, scriptCast } from '../script/scriptToScene.js';
 import cafeScript from '../../examples/cafe.fountain?raw';
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -434,8 +434,10 @@ function buildScenes() {
     if (!parsedScript)
         return;
     let first = null;
+    const cast = scriptCast(parsedScript.items.map(i => i.scene), parsedScript.items.map(i => i.breakdown));
     for (const { scene, breakdown } of parsedScript.items) {
-        const doc = breakdownToStoryboard({ projectTitle: parsedScript.title, scene, breakdown });
+        // Same steps as scripts/script-to-scene.mjs: one framed shot per beat.
+        const { doc } = buildBeatScene({ projectTitle: parsedScript.title, scene, breakdown, cast });
         const entry = addScene(`${scene.number}. ${scene.heading}`, doc, { activate: false });
         first ??= entry;
     }

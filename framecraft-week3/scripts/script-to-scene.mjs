@@ -1,40 +1,32 @@
 #!/usr/bin/env node
 // Script → one storyboard scene file per scene, one framed shot per beat (offline, no AI).
 // Usage: node scripts/script-to-scene.mjs <script.fountain> [--out <dir>]   (default dir: out/)
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { parseFountain, toSceneList } from '../src/script/fountain.js';
-import { extractOffline } from '../src/script/extract.js';
-import { breakdownToStoryboard, timeForScene } from '../src/script/toStoryboard.js';
-import { beatsOffline } from '../src/script/beats.js';
-import { beatsToShots, addMissingCast } from '../src/script/shotsFromBeats.js';
+import { buildBeatScene } from '../src/script/scriptToScene.js';
 import { validateStoryboard, serializeStoryboard } from '../src/schema/storyboard.schema.js';
+import { loadScript, flag } from './lib/script.mjs';
 
 const args = process.argv.slice(2);
-const outIdx = args.indexOf('--out');
-const outDir = outIdx >= 0 ? args[outIdx + 1] : 'out';
-const file = args.find((a, i) => !a.startsWith('--') && (outIdx < 0 || i !== outIdx + 1));
-if (!file || !outDir) {
+const outDir = flag(args, 'out', 'out');
+const file = args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--out');
+if (!file) {
     console.error('Usage: node scripts/script-to-scene.mjs <script.fountain> [--out <dir>]');
     process.exit(1);
 }
-if (!existsSync(file)) {
-    console.error(`No such script: ${file}`);
+let script;
+try {
+    script = loadScript(file);
+}
+catch (error) {
+    console.error(error.message);
     process.exit(1);
 }
-
-const list = toSceneList(parseFountain(readFileSync(file, 'utf8')));
-const breakdowns = list.scenes.map(scene => extractOffline(scene));
-// Everyone named anywhere in the script, so a character who only acts in a later scene is still recognised.
-const cast = [...new Set(list.scenes.flatMap((s, i) => [...s.speakers, ...breakdowns[i].characters.map(c => c.name)]))];
 mkdirSync(outDir, { recursive: true });
-console.log(`${list.title} · ${list.scenes.length} scene${list.scenes.length === 1 ? '' : 's'}`);
-const width = Math.max(0, ...list.scenes.map(s => s.heading.length));
-for (const [i, scene] of list.scenes.entries()) {
-    const beats = beatsOffline(scene, breakdowns[i], { cast });
-    const doc = breakdownToStoryboard({ projectTitle: list.title, scene, breakdown: addMissingCast(breakdowns[i], beats) });
-    if (beats.beats.length)   // no beats (no characters): keep the starter wide shot
-        doc.shots = beatsToShots(doc, beats, { time: timeForScene(scene.time_of_day) });
+console.log(`${script.title} · ${script.scenes.length} scene${script.scenes.length === 1 ? '' : 's'}`);
+const width = Math.max(0, ...script.scenes.map(s => s.heading.length));
+for (const [i, scene] of script.scenes.entries()) {
+    const { doc, beats } = buildBeatScene({ projectTitle: script.title, scene, breakdown: script.breakdowns[i], cast: script.cast });
     const result = validateStoryboard(doc);
     if (!result.success) {
         console.error(`  Scene ${scene.number} is not valid: ${result.errors.map(e => `${e.path} ${e.message}`).join('; ')}`);
